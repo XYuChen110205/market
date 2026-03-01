@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LawLink 律法通 — AI Legal Platform</title>
+<style>
+/* ===================================================
+   RESET & TOKENS
+=================================================== */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0f1e; --bg2:#060b16; --bg3:#0d1526;
+  --primary:#1a56db; --accent:#3b82f6; --glow:#60a5fa;
+  --text:#fff; --muted:#94a3b8;
+  --card:#0f172a; --border:rgba(59,130,246,.3); --border-hi:rgba(96,165,250,.6);
+  --green:#4ade80; --red:#f87171;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+     background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px}
+
+/* ===================================================
+   BILINGUAL
+=================================================== */
+.hidden{display:none!important}
+
+/* ===================================================
+   REUSABLES
+=================================================== */
+.container{max-width:1160px;margin:0 auto;padding:0 5%}
+section{padding:88px 0}
+.section-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.1em;
+  color:var(--glow);text-transform:uppercase;margin-bottom:10px}
+.section-title{font-size:clamp(1.8rem,3.2vw,2.8rem);font-weight:900;line-height:1.2;margin-bottom:12px}
+.section-sub{font-size:1rem;color:var(--muted);max-width:560px}
+.center{text-align:center}.center .section-sub{margin:0 auto}
+.grad-text{background:linear-gradient(135deg,#fff 0%,var(--glow) 60%,var(--primary) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:8px;
+  font-size:.95rem;font-weight:700;cursor:pointer;border:none;transition:all .25s}
+.btn-blue{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;
+  box-shadow:0 4px 20px rgba(26,86,219,.45)}
+.btn-blue:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(96,165,250,.55)}
+.btn-outline{background:transparent;color:var(--glow);border:1.5px solid rgba(96,165,250,.5);
+  backdrop-filter:blur(4px)}
+.btn-outline:hover{background:rgba(96,165,250,.1);border-color:var(--glow);
+  box-shadow:0 0 18px rgba(96,165,250,.3)}
+.btn-lg{padding:16px 38px;font-size:1.05rem;border-radius:12px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .65s,transform .65s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ===================================================
+   NAVBAR
+=================================================== */
+nav{position:fixed;top:0;left:0;right:0;z-index:900;height:66px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 5%;
+  background:rgba(10,15,30,.65);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border-bottom:1px solid rgba(59,130,246,.12);transition:background .3s}
+.nav-logo{display:flex;align-items:center;gap:9px;font-size:1.2rem;font-weight:800;
+  background:linear-gradient(135deg,var(--glow),var(--primary));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-logo span{font-size:1.35rem}
+.nav-mid{display:flex;gap:28px}
+.nav-mid a{font-size:.875rem;color:var(--muted);transition:color .2s;position:relative}
+.nav-mid a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1.5px;
+  background:var(--glow);transform:scaleX(0);transition:transform .2s}
+.nav-mid a:hover{color:var(--glow)}.nav-mid a:hover::after{transform:scaleX(1)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.lang-wrap{display:flex;background:rgba(59,130,246,.1);border:1px solid var(--border);
+  border-radius:18px;overflow:hidden}
+.lang-btn{padding:5px 13px;border:none;background:transparent;color:var(--muted);
+  font-size:.8rem;cursor:pointer;transition:all .2s}
+.lang-btn.active{background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;font-weight:600}
+.ham{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:3px}
+.ham span{width:21px;height:2px;background:#fff;border-radius:2px;transition:.3s}
+
+/* ===================================================
+   HERO
+=================================================== */
+#hero{min-height:100vh;display:flex;align-items:center;padding:100px 5% 60px;
+  position:relative;overflow:hidden}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.hero-glow{position:absolute;inset:0;z-index:0;
+  background:radial-gradient(ellipse 65% 70% at 25% 45%,rgba(26,86,219,.2) 0%,transparent 70%),
+             radial-gradient(ellipse 45% 45% at 80% 60%,rgba(59,130,246,.1) 0%,transparent 70%)}
+.hero-inner{position:relative;z-index:1;display:flex;align-items:center;gap:52px;
+  max-width:1160px;margin:0 auto;width:100%}
+.hero-left{flex:0 0 56%;max-width:56%}
+.hero-tag{display:inline-flex;align-items:center;gap:7px;padding:6px 15px;
+  border:1px solid rgba(96,165,250,.35);border-radius:18px;font-size:.78rem;color:var(--glow);
+  background:rgba(96,165,250,.07);margin-bottom:22px}
+.hero-title{font-size:clamp(2rem,4.2vw,3.6rem);font-weight:900;line-height:1.13;margin-bottom:18px}
+.hero-sub{font-size:1rem;color:var(--muted);line-height:1.8;margin-bottom:30px;max-width:500px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:28px}
+.trust-row{display:flex;flex-wrap:wrap;gap:18px}
+.trust-item{display:flex;align-items:center;gap:7px;font-size:.82rem;color:var(--muted)}
+.trust-item::before{content:'✓';color:var(--green);font-weight:700;font-size:.9rem}
+.hero-right{flex:0 0 42%;max-width:42%}
+
+/* ── Agent Card ── */
+.agent-card{border-radius:20px;padding:22px 20px;
+  background:rgba(15,23,42,.9);border:1px solid var(--border);
+  box-shadow:0 0 44px rgba(26,86,219,.18),inset 0 1px 0 rgba(255,255,255,.04);
+  position:relative;overflow:hidden}
+.agent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--glow),transparent);animation:shimmer 3s infinite}
+.ac-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.ac-title{font-size:.78rem;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.ac-live{display:flex;align-items:center;gap:6px;font-size:.73rem;color:var(--green);font-weight:600}
+.dot-g{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse-g 1.5s infinite}
+.arow{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:8px;
+  margin-bottom:3px;border:1px solid transparent;transition:all .3s}
+.arow.done{background:rgba(74,222,128,.05);border-color:rgba(74,222,128,.15)}
+.arow.active{background:rgba(59,130,246,.08);border-color:rgba(96,165,250,.3);animation:row-pulse 2s infinite}
+.arow.wait{background:rgba(15,23,42,.5)}
+.adot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.adot.blue{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.adot.yellow{background:#fbbf24;box-shadow:0 0 8px #fbbf24;animation:blink .8s infinite}
+.adot.gray{background:rgba(148,163,184,.3);border:1px solid rgba(148,163,184,.3)}
+.ainfo{flex:1;min-width:0}
+.aname{font-size:.8rem;font-weight:600;color:#fff}
+.asub{font-size:.68rem;color:var(--muted)}
+.astatus{font-size:.72rem;font-weight:600;white-space:nowrap;flex-shrink:0}
+.ast-done{color:var(--green)}.ast-active{color:var(--glow);animation:blink .8s infinite}
+.ast-wait{color:var(--muted)}
+.aconn{margin:2px 0 2px 16px;height:14px}
+.aconn-line{width:2px;height:100%;background:rgba(59,130,246,.25);position:relative;overflow:hidden}
+.aconn-line::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:50%;
+  background:var(--glow);animation:flow-d 2s linear infinite;box-shadow:0 0 6px var(--glow)}
+.ac-progress{margin-top:16px}
+.prog-label{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:6px}
+.prog-bar{height:4px;background:rgba(59,130,246,.15);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;width:62%;border-radius:2px;
+  background:linear-gradient(90deg,var(--primary),var(--glow));animation:prog 3s ease-in-out infinite}
+.ac-foot{margin-top:14px;padding-top:12px;border-top:1px solid rgba(59,130,246,.12);
+  font-size:.75rem;color:var(--muted)}
+.ac-foot b{color:var(--glow)}
+
+/* ===================================================
+   STATS
+=================================================== */
+#stats{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);padding:60px 0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.stat-box{padding:38px 20px;text-align:center;position:relative;
+  background:rgba(15,23,42,.6);border-right:1px solid var(--border)}
+.stat-box:last-child{border-right:none}
+.stat-box::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(59,130,246,.06),transparent)}
+.stat-n{font-size:clamp(2rem,3.5vw,2.8rem);font-weight:900;display:block;line-height:1;
+  background:linear-gradient(135deg,#fff,var(--glow));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{margin-top:8px;font-size:.82rem;color:var(--muted);display:block}
+
+/* ===================================================
+   FOR USERS
+=================================================== */
+#for-users{background:var(--bg)}
+.compare-wrap{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:48px 0 60px}
+.cmp-col{padding:28px;border-radius:16px}
+.cmp-bad{background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.2)}
+.cmp-good{background:rgba(59,130,246,.06);border:1px solid var(--border)}
+.cmp-head{font-size:.95rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.cmp-bad .cmp-head{color:var(--red)}.cmp-good .cmp-head{color:var(--glow)}
+.cmp-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;
+  border-bottom:1px solid rgba(59,130,246,.07);font-size:.88rem;color:var(--muted);line-height:1.5}
+.cmp-item:last-child{border:none}
+.cmp-item .ico{flex-shrink:0;font-weight:700;margin-top:1px}
+.cmp-bad .ico{color:var(--red)}.cmp-good .ico{color:var(--green)}
+.cmp-good .cmp-item{color:var(--text)}
+.steps-wrap{display:flex;align-items:flex-start;gap:0;margin-bottom:44px}
+.step-item{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.step-item:not(:last-child)::after{content:'→';position:absolute;top:26px;right:-10px;
+  font-size:1.4rem;color:rgba(96,165,250,.5);z-index:1}
+.step-num{width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;margin:0 auto 14px;box-shadow:0 0 20px rgba(26,86,219,.4)}
+.step-title{font-size:.9rem;font-weight:700;color:#fff;margin-bottom:6px}
+.step-desc{font-size:.78rem;color:var(--muted);line-height:1.5;padding:0 4px}
+
+/* ===================================================
+   FOR LAWYERS
+=================================================== */
+#for-lawyers{background:var(--bg2)}
+.lawyer-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:48px 0 52px}
+.lcard{padding:28px 24px;border-radius:16px;background:rgba(15,23,42,.8);border:1px solid var(--border);
+  transition:transform .3s,border-color .3s,box-shadow .3s;position:relative;overflow:hidden}
+.lcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--primary),var(--glow))}
+.lcard:hover{transform:translateY(-5px);border-color:var(--border-hi);box-shadow:0 0 28px rgba(96,165,250,.18)}
+.lcard-icon{font-size:2rem;margin-bottom:14px;display:block;filter:drop-shadow(0 0 10px rgba(96,165,250,.4))}
+.lcard-title{font-size:1rem;font-weight:700;margin-bottom:10px;color:#fff}
+.lcard-desc{font-size:.85rem;color:var(--muted);line-height:1.65}
+.lcard-tag{margin-top:12px;display:inline-block;padding:2px 10px;border-radius:8px;
+  font-size:.7rem;font-weight:600;background:rgba(59,130,246,.15);border:1px solid var(--border);color:var(--glow)}
+.join-steps{display:flex;gap:0;margin:0 0 44px}
+.jstep{flex:1;text-align:center;position:relative}
+.jstep:not(:last-child)::after{content:'';position:absolute;top:24px;left:62%;width:76%;height:2px;
+  background:linear-gradient(90deg,rgba(59,130,246,.4),rgba(59,130,246,.1));z-index:0}
+.jstep-num{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;
+  background:rgba(26,86,219,.2);border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;font-weight:800;color:var(--glow);position:relative;z-index:1}
+.jstep-title{font-size:.85rem;font-weight:700;color:#fff;margin-bottom:4px}
+.jstep-sub{font-size:.75rem;color:var(--muted)}
+
+/* ===================================================
+   HOW IT WORKS
+=================================================== */
+#how-it-works{background:var(--bg)}
+.flow-wrap{display:flex;flex-direction:column;align-items:center;gap:0;margin:52px auto 0;max-width:660px}
+.fnode{width:100%;padding:22px 26px;border-radius:12px;
+  background:rgba(15,23,42,.85);border:1px solid var(--border);
+  display:flex;gap:18px;align-items:flex-start;transition:border-color .3s,box-shadow .3s}
+.fnode:hover{border-color:var(--border-hi);box-shadow:0 0 24px rgba(96,165,250,.18)}
+.fnode-badge{min-width:42px;height:42px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#fff;
+  box-shadow:0 0 16px rgba(26,86,219,.35)}
+.fnode-body h4{font-size:.95rem;font-weight:700;margin-bottom:4px}
+.fnode-body p{font-size:.82rem;color:var(--muted);line-height:1.55}
+.farrow{display:flex;flex-direction:column;align-items:center;height:44px}
+.farrow-line{width:2px;flex:1;background:rgba(59,130,246,.25);position:relative;overflow:hidden}
+.farrow-line::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:45%;
+  background:var(--glow);animation:flow-d 1.8s linear infinite;box-shadow:0 0 8px var(--glow)}
+.farrow-label{font-size:.68rem;color:var(--glow);font-weight:600;white-space:nowrap}
+.farrow-tip{font-size:.9rem;color:rgba(96,165,250,.6)}
+.fsplit{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+.flow-tags{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:48px}
+.flow-tag{display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;
+  background:rgba(59,130,246,.07);border:1px solid var(--border);font-size:.83rem;color:var(--muted)}
+.flow-tag span{color:var(--glow);font-weight:600}
+
+/* ===================================================
+   WHY LAWLINK
+=================================================== */
+#why{background:var(--bg2)}
+.table-wrap{margin-top:48px;border-radius:16px;overflow:hidden;
+  border:1px solid var(--border);background:rgba(15,23,42,.55);backdrop-filter:blur(10px)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:rgba(26,86,219,.14)}
+th{padding:15px 20px;font-size:.82rem;font-weight:700;color:var(--glow);letter-spacing:.04em;text-align:left}
+td{padding:13px 20px;font-size:.88rem;border-top:1px solid rgba(59,130,246,.09)}
+td:first-child{color:var(--text);font-weight:600}
+td.no{color:var(--red);font-size:.83rem}
+td.yes{color:var(--green);font-weight:600}
+td.yes::before{content:'✅ '}
+tr:hover td{background:rgba(59,130,246,.04)}
+
+/* ===================================================
+   TRUST
+=================================================== */
+#trust{background:var(--bg)}
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:48px}
+.trust-card{padding:28px 22px;border-radius:16px;text-align:center;
+  background:rgba(15,23,42,.7);border:1px solid var(--border);transition:all .3s}
+.trust-card:hover{border-color:var(--border-hi);box-shadow:0 0 22px rgba(96,165,250,.15);transform:translateY(-3px)}
+.trust-icon{font-size:2.2rem;margin-bottom:14px;display:block;filter:drop-shadow(0 0 10px rgba(96,165,250,.4))}
+.trust-title{font-size:.95rem;font-weight:700;margin-bottom:8px}
+.trust-desc{font-size:.82rem;color:var(--muted);line-height:1.6}
+
+/* ===================================================
+   FAQ
+=================================================== */
+#faq{background:var(--bg2)}
+.faq-list{margin-top:48px;display:flex;flex-direction:column;gap:14px;max-width:800px;margin-left:auto;margin-right:auto}
+details{border-radius:12px;overflow:hidden;background:rgba(15,23,42,.7);border:1px solid var(--border);transition:border-color .3s}
+details[open]{border-color:rgba(96,165,250,.4)}
+summary{padding:18px 22px;cursor:pointer;font-size:.95rem;font-weight:600;
+  display:flex;align-items:center;justify-content:space-between;list-style:none;user-select:none;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:1.2rem;color:var(--glow);flex-shrink:0;transition:transform .3s;font-weight:300}
+details[open] summary::after{transform:rotate(45deg)}
+summary:hover{color:var(--glow)}
+.faq-ans{padding:0 22px 18px;font-size:.88rem;color:var(--muted);line-height:1.7}
+
+/* ===================================================
+   CTA
+=================================================== */
+#cta{position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(26,86,219,.25) 0%,rgba(59,130,246,.12) 50%,transparent 100%);
+  padding:100px 5%;text-align:center}
+#cta::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(59,130,246,.08),transparent)}
+.cta-inner{position:relative;z-index:1;max-width:720px;margin:0 auto}
+.cta-title{font-size:clamp(1.9rem,3.5vw,3rem);font-weight:900;margin-bottom:12px;line-height:1.2}
+.cta-sub{font-size:1rem;color:var(--muted);margin-bottom:38px}
+.cta-btns{display:flex;justify-content:center;flex-wrap:wrap;gap:16px}
+
+/* ===================================================
+   FOOTER
+=================================================== */
+footer{background:var(--bg2);border-top:1px solid rgba(59,130,246,.1);padding:52px 5% 28px}
+.foot-top{display:flex;gap:44px;justify-content:space-between;flex-wrap:wrap;margin-bottom:40px}
+.foot-brand .logo{font-size:1.2rem;font-weight:800;
+  background:linear-gradient(135deg,var(--glow),var(--primary));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:block;margin-bottom:10px}
+.foot-brand p{font-size:.82rem;color:var(--muted);line-height:1.65;margin-bottom:4px}
+.foot-links h5{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:12px}
+.foot-links a{display:block;font-size:.82rem;color:var(--muted);margin-bottom:7px;transition:color .2s}
+.foot-links a:hover{color:var(--glow)}
+.foot-bottom{border-top:1px solid rgba(59,130,246,.09);padding-top:22px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
+
+/* ===================================================
+   KEYFRAMES
+=================================================== */
+@keyframes shimmer{0%{opacity:0;transform:translateX(-100%)}50%{opacity:1}100%{opacity:0;transform:translateX(100%)}}
+@keyframes flow-d{0%{top:-100%}100%{top:200%}}
+@keyframes pulse-g{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.4)}50%{box-shadow:0 0 0 5px rgba(74,222,128,0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes row-pulse{0%,100%{box-shadow:none}50%{box-shadow:0 0 12px rgba(96,165,250,.25)}}
+@keyframes prog{0%{width:30%}50%{width:72%}100%{width:55%}}
+
+/* ===================================================
+   RESPONSIVE
+=================================================== */
+@media(max-width:1024px){
+  .hero-inner{flex-direction:column;gap:36px}
+  .hero-left,.hero-right{flex:none;max-width:100%}
+  .compare-wrap{grid-template-columns:1fr}
+  .lawyer-cards{grid-template-columns:repeat(2,1fr)}
+  .trust-grid{grid-template-columns:repeat(2,1fr)}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .stat-box:nth-child(2){border-right:none}
+  .stat-box:nth-child(3){border-top:1px solid var(--border)}
+}
+@media(max-width:768px){
+  nav{padding:0 4%}.nav-mid{display:none}
+  .nav-mid.open{display:flex;flex-direction:column;position:fixed;top:66px;left:0;right:0;
+    background:rgba(10,15,30,.97);backdrop-filter:blur(20px);
+    padding:18px 5%;gap:0;border-bottom:1px solid var(--border)}
+  .nav-mid.open a{padding:12px 0;border-bottom:1px solid rgba(59,130,246,.08)}
+  .ham{display:flex}
+  section{padding:60px 0}.btn-lg{padding:13px 28px;font-size:.95rem}
+  .steps-wrap{flex-direction:column;gap:14px}
+  .step-item:not(:last-child)::after{content:'↓';top:auto;bottom:-12px;right:50%;transform:translateX(50%)}
+  .lawyer-cards{grid-template-columns:1fr}
+  .join-steps{flex-direction:column;gap:14px}
+  .jstep:not(:last-child)::after{display:none}
+  .fsplit{grid-template-columns:1fr}
+  .trust-grid{grid-template-columns:1fr 1fr}
+  .foot-top{flex-direction:column;gap:28px}
+  .foot-bottom{flex-direction:column;text-align:center}
+  .cta-btns{flex-direction:column;align-items:center}
+  .hero-btns{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:480px){
+  .trust-grid{grid-template-columns:1fr}
+  th,td{padding:10px 12px;font-size:.8rem}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ 1. NAVBAR ══ -->
+<nav id="nav">
+  <a class="nav-logo" href="#"><span>⚖️</span>LawLink <span style="-webkit-text-fill-color:rgba(148,163,184,.6);font-size:.9rem;font-weight:400">律法通</span></a>
+  <div class="nav-mid" id="nav-mid">
+    <a href="#for-users"><span class="zh">为用户</span><span class="en hidden">For Users</span></a>
+    <a href="#for-lawyers"><span class="zh">为律师</span><span class="en hidden">For Lawyers</span></a>
+    <a href="#how-it-works"><span class="zh">工作原理</span><span class="en hidden">How It Works</span></a>
+    <a href="#why"><span class="zh">平台优势</span><span class="en hidden">Why LawLink</span></a>
+  </div>
+  <div class="nav-right">
+    <div class="lang-wrap">
+      <button class="lang-btn active" data-lang="zh" onclick="switchLang('zh')">🇨🇳 中文</button>
+      <button class="lang-btn" data-lang="en" onclick="switchLang('en')">🇺🇸 EN</button>
+    </div>
+    <a href="https://q32uarjv.run.complete.dev" target="_blank" class="btn btn-blue" style="padding:8px 18px;font-size:.85rem">
+      <span class="zh">立即咨询</span><span class="en hidden">Get Started</span>
+    </a>
+    <div class="ham" id="ham" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+
+<!-- ══ 2. HERO ══ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-tag">⚡ Powered by Complete.dev · 5 AI Agents</div>
+      <h1 class="hero-title">
+        <span class="zh">遇到法律问题？<br>让AI帮你<span class="grad-text">30分钟内</span><br>找到专业律师</span>
+        <span class="en hidden">Got a Legal Problem?<br>Match the Right Lawyer<br>in <span class="grad-text">30 Minutes</span></span>
+      </h1>
+      <p class="hero-sub">
+        <span class="zh">不知道找哪类律师？费用不透明？沟通效率低？律法通用5个AI Agent全程辅助，从描述问题到预约确认，全程30分钟。</span>
+        <span class="en hidden">Don't know which lawyer to pick? LawLink's 5 AI agents guide you from describing your problem to a confirmed booking in under 30 minutes.</span>
+      </p>
+      <div class="hero-btns">
+        <a href="https://q32uarjv.run.complete.dev" target="_blank" class="btn btn-blue btn-lg">
+          <span class="zh">🚀 免费开始咨询</span><span class="en hidden">🚀 Start Free Consultation</span>
+        </a>
+        <a href="#how-it-works" class="btn btn-outline btn-lg">
+          <span class="zh">▶ 观看演示视频</span><span class="en hidden">▶ Watch Demo</span>
+        </a>
+      </div>
+      <div class="trust-row">
+        <div class="trust-item"><span class="zh">律师资质认证</span><span class="en hidden">Verified Lawyers</span></div>
+        <div class="trust-item"><span class="zh">托管支付保障</span><span class="en hidden">Escrow Payment</span></div>
+        <div class="trust-item"><span class="zh">AI精准匹配 85%+</span><span class="en hidden">AI Match 85%+</span></div>
+      </div>
+    </div>
+
+    <!-- Agent Animation Card -->
+    <div class="hero-right">
+      <div class="agent-card">
+        <div class="ac-head">
+          <span class="ac-title"><span class="zh">● AI正在工作</span><span class="en hidden">● AI Working</span></span>
+          <div class="ac-live"><div class="dot-g"></div><span class="zh">实时运行</span><span class="en hidden">Live</span></div>
+        </div>
+        <div class="arow done">
+          <div class="adot blue"></div>
+          <div class="ainfo">
+            <div class="aname"><span class="zh">Agent1 · 法律问题收集</span><span class="en hidden">Agent1 · Legal Intake</span></div>
+            <div class="asub"><span class="zh">多轮对话 · 案件识别完成</span><span class="en hidden">Multi-turn · Case identified</span></div>
+          </div>
+          <div class="astatus ast-done">✓ <span class="zh">完成</span><span class="en hidden">Done</span></div>
+        </div>
+        <div class="aconn"><div class="aconn-line"></div></div>
+        <div class="arow done">
+          <div class="adot blue"></div>
+          <div class="ainfo">
+            <div class="aname"><span class="zh">Agent2 · 律师智能匹配</span><span class="en hidden">Agent2 · Lawyer Matching</span></div>
+            <div class="asub"><span class="zh">Top-3 推荐 · 3位律师已匹配</span><span class="en hidden">Top-3 · 3 lawyers matched</span></div>
+          </div>
+          <div class="astatus ast-done">✓ <span class="zh">已匹配3位</span><span class="en hidden">3 matched</span></div>
+        </div>
+        <div class="aconn"><div class="aconn-line"></div></div>
+        <div class="arow active">
+          <div class="adot yellow"></div>
+          <div class="ainfo">
+            <div class="aname"><span class="zh">Agent3 · 准备清单生成</span><span class="en hidden">Agent3 · Prep Checklist</span></div>
+            <div class="asub"><span class="zh">正在生成个性化清单...</span><span class="en hidden">Generating personalized list...</span></div>
+          </div>
+          <div class="astatus ast-active">⟳ <span class="zh">生成中</span><span class="en hidden">Processing</span></div>
+        </div>
+        <div class="aconn"><div class="aconn-line"></div></div>
+        <div class="arow wait">
+          <div class="adot gray"></div>
+          <div class="ainfo">
+            <div class="aname"><span class="zh">Agent4 · 律师案件简报</span><span class="en hidden">Agent4 · Lawyer Brief</span></div>
+            <div class="asub"><span class="zh">等待 Agent3 完成...</span><span class="en hidden">Waiting for Agent3...</span></div>
+          </div>
+          <div class="astatus ast-wait">○ <span class="zh">等待</span><span class="en hidden">Pending</span></div>
+        </div>
+        <div class="aconn"><div class="aconn-line"></div></div>
+        <div class="arow wait">
+          <div class="adot gray"></div>
+          <div class="ainfo">
+            <div class="aname"><span class="zh">Agent5 · 数据分析</span><span class="en hidden">Agent5 · Analytics</span></div>
+            <div class="asub"><span class="zh">管理员数据助手 · 待机</span><span class="en hidden">Admin insights · Standby</span></div>
+          </div>
+          <div class="astatus ast-wait">○ <span class="zh">待机</span><span class="en hidden">Standby</span></div>
+        </div>
+        <div class="ac-progress">
+          <div class="prog-label"><span><span class="zh">整体进度</span><span class="en hidden">Progress</span></span><span>62%</span></div>
+          <div class="prog-bar"><div class="prog-fill"></div></div>
+        </div>
+        <div class="ac-foot">⏱ <span class="zh">已用时</span><span class="en hidden">Elapsed</span>：<b>12 min</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 3. STATS ══ -->
+<section id="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-box reveal"><span class="stat-n" data-target="30" data-suffix=" min">0</span><span class="stat-label"><span class="zh">平均律师匹配耗时</span><span class="en hidden">Avg. Match Time</span></span></div>
+      <div class="stat-box reveal"><span class="stat-n" data-target="85" data-suffix="%+">0</span><span class="stat-label"><span class="zh">AI匹配准确率</span><span class="en hidden">AI Match Accuracy</span></span></div>
+      <div class="stat-box reveal"><span class="stat-n" data-target="5" data-suffix=" Agents">0</span><span class="stat-label"><span class="zh">链式协作</span><span class="en hidden">Working in Chain</span></span></div>
+      <div class="stat-box reveal"><span class="stat-n" data-target="3" data-suffix="">0</span><span class="stat-label"><span class="zh">大角色 · 用户·律师·管理员</span><span class="en hidden">Roles · User·Lawyer·Admin</span></span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 4. FOR USERS ══ -->
+<section id="for-users">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-badge"><span class="zh">为用户</span><span class="en hidden">For Users</span></div>
+      <h2 class="section-title"><span class="zh">为有法律问题的你</span><span class="en hidden">Designed for You</span></h2>
+      <p class="section-sub"><span class="zh">从"不知道找谁"到"预约完成"，律法通全程0困惑。</span><span class="en hidden">From "I don't know who to call" to "booking confirmed" — zero confusion with LawLink.</span></p>
+    </div>
+    <div class="compare-wrap reveal">
+      <div class="cmp-col cmp-bad">
+        <div class="cmp-head"><span>✗</span><span class="zh">传统方式</span><span class="en hidden">Traditional Way</span></div>
+        <div class="cmp-item"><span class="ico">✗</span><span><span class="zh">不知道该找哪类律师</span><span class="en hidden">Don't know which type of lawyer to contact</span></span></div>
+        <div class="cmp-item"><span class="ico">✗</span><span><span class="zh">自己搜索，逐个打电话</span><span class="en hidden">Manual search, calling one by one</span></span></div>
+        <div class="cmp-item"><span class="ico">✗</span><span><span class="zh">等待1-3天才能排期</span><span class="en hidden">Wait 1-3 days just to schedule</span></span></div>
+        <div class="cmp-item"><span class="ico">✗</span><span><span class="zh">费用不透明，心里没底</span><span class="en hidden">Opaque pricing, no certainty</span></span></div>
+        <div class="cmp-item"><span class="ico">✗</span><span><span class="zh">咨询前毫无准备，浪费时间</span><span class="en hidden">Unprepared for consultation, time wasted</span></span></div>
+      </div>
+      <div class="cmp-col cmp-good">
+        <div class="cmp-head"><span>✓</span><span class="zh">律法通</span><span class="en hidden">With LawLink</span></div>
+        <div class="cmp-item"><span class="ico">✓</span><span><span class="zh">AI分析案件自动推荐专业律师</span><span class="en hidden">AI auto-recommends the right specialist</span></span></div>
+        <div class="cmp-item"><span class="ico">✓</span><span><span class="zh">5分钟描述问题，30分钟完成匹配</span><span class="en hidden">5 min to describe, 30 min to match</span></span></div>
+        <div class="cmp-item"><span class="ico">✓</span><span><span class="zh">即时预约，透明费率显示</span><span class="en hidden">Instant booking with transparent pricing</span></span></div>
+        <div class="cmp-item"><span class="ico">✓</span><span><span class="zh">托管支付，咨询完成才结算</span><span class="en hidden">Escrow payment — settled only after consultation</span></span></div>
+        <div class="cmp-item"><span class="ico">✓</span><span><span class="zh">AI生成个性化咨询准备清单</span><span class="en hidden">AI generates personalized prep checklist</span></span></div>
+      </div>
+    </div>
+    <h3 class="reveal" style="text-align:center;margin-bottom:36px;font-size:1.15rem;color:var(--muted)">
+      <span class="zh">四步完成专业法律咨询预约</span><span class="en hidden">Four Steps to Book a Professional Consultation</span>
+    </h3>
+    <div class="steps-wrap reveal">
+      <div class="step-item">
+        <div class="step-num">📝</div>
+        <div class="step-title"><span class="zh">描述问题</span><span class="en hidden">Describe Issue</span></div>
+        <div class="step-desc"><span class="zh">用自然语言告诉AI你的法律困扰</span><span class="en hidden">Tell the AI your concern in natural language</span></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">🤖</div>
+        <div class="step-title"><span class="zh">AI智能匹配</span><span class="en hidden">AI Matching</span></div>
+        <div class="step-desc"><span class="zh">Agent1收集案情，Agent2推荐Top-3律师</span><span class="en hidden">Agent1 collects info, Agent2 recommends top 3</span></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">📅</div>
+        <div class="step-title"><span class="zh">一键预约</span><span class="en hidden">One-Click Book</span></div>
+        <div class="step-desc"><span class="zh">选择律师和时间，透明支付确认</span><span class="en hidden">Pick a lawyer and time slot, transparent payment</span></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">✅</div>
+        <div class="step-title"><span class="zh">获得清单</span><span class="en hidden">Get Checklist</span></div>
+        <div class="step-desc"><span class="zh">Agent3自动生成个性化咨询准备清单</span><span class="en hidden">Agent3 auto-generates your personalized checklist</span></div>
+      </div>
+    </div>
+    <div style="text-align:center" class="reveal">
+      <a href="https://q32uarjv.run.complete.dev" target="_blank" class="btn btn-blue btn-lg">
+        <span class="zh">🚀 立即开始</span><span class="en hidden">🚀 Get Started Now</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 5. FOR LAWYERS ══ -->
+<section id="for-lawyers">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-badge"><span class="zh">为律师</span><span class="en hidden">For Lawyers</span></div>
+      <h2 class="section-title"><span class="zh">律师入驻，扩大客源</span><span class="en hidden">Join as a Lawyer, Grow Your Practice</span></h2>
+      <p class="section-sub"><span class="zh">让AI帮你获取高质量客户，专注于你最擅长的法律服务。</span><span class="en hidden">Let AI bring you quality clients so you can focus on what you do best.</span></p>
+    </div>
+    <div class="lawyer-cards">
+      <div class="lcard reveal"><span class="lcard-icon">💰</span><div class="lcard-title"><span class="zh">提高收入</span><span class="en hidden">Higher Earnings</span></div><div class="lcard-desc"><span class="zh">阶梯抽成，完成订单越多抽成越低。0-50单 25% → 500单以上仅 12%</span><span class="en hidden">Tiered commission: more orders = lower rate. 25% start → as low as 12% at 500+ orders</span></div><span class="lcard-tag"><span class="zh">最高省13%</span><span class="en hidden">Save up to 13%</span></span></div>
+      <div class="lcard reveal"><span class="lcard-icon">📋</span><div class="lcard-title"><span class="zh">提前了解客户</span><span class="en hidden">Know Your Client</span></div><div class="lcard-desc"><span class="zh">每个预约前，Agent4自动生成详细案件简报，让你充分备课，提升咨询质量。</span><span class="en hidden">Agent4 auto-generates a detailed case brief before every consultation so you're always prepared.</span></div><span class="lcard-tag">Agent4</span></div>
+      <div class="lcard reveal"><span class="lcard-icon">⏰</span><div class="lcard-title"><span class="zh">灵活时间管理</span><span class="en hidden">Flexible Schedule</span></div><div class="lcard-desc"><span class="zh">自己设置可用时段，系统自动处理预约，智能拒绝冲突，零管理负担。</span><span class="en hidden">Set your own slots; the system handles all bookings automatically, avoiding conflicts.</span></div><span class="lcard-tag"><span class="zh">全自动</span><span class="en hidden">Fully auto</span></span></div>
+      <div class="lcard reveal"><span class="lcard-icon">⭐</span><div class="lcard-title"><span class="zh">建立口碑</span><span class="en hidden">Build Reputation</span></div><div class="lcard-desc"><span class="zh">真实用户评价积累，评分越高平台推荐权重越大，良性循环持续获客。</span><span class="en hidden">Real reviews build reputation. Higher ratings = higher platform recommendation weight.</span></div><span class="lcard-tag"><span class="zh">评价体系</span><span class="en hidden">Rating system</span></span></div>
+      <div class="lcard reveal"><span class="lcard-icon">🔒</span><div class="lcard-title"><span class="zh">资金有保障</span><span class="en hidden">Guaranteed Payment</span></div><div class="lcard-desc"><span class="zh">托管支付机制，咨询完成后资金自动结算到账，拒绝拖款和纠纷。</span><span class="en hidden">Escrow payment ensures you always get paid promptly after each consultation.</span></div><span class="lcard-tag">Escrow</span></div>
+      <div class="lcard reveal"><span class="lcard-icon">🌐</span><div class="lcard-title"><span class="zh">双语客户群</span><span class="en hidden">Bilingual Market</span></div><div class="lcard-desc"><span class="zh">平台支持中英双语，服务更广泛的华人法律需求，海外华人也是你的客户。</span><span class="en hidden">Bilingual platform reaches the broader Chinese-speaking market, including overseas clients.</span></div><span class="lcard-tag"><span class="zh">中英双语</span><span class="en hidden">CN + EN</span></span></div>
+    </div>
+    <h3 class="reveal" style="text-align:center;margin-bottom:34px;font-size:1.1rem;color:var(--muted)">
+      <span class="zh">律师入驻流程</span><span class="en hidden">How to Join as a Lawyer</span>
+    </h3>
+    <div class="join-steps reveal">
+      <div class="jstep"><div class="jstep-num">①</div><div class="jstep-title"><span class="zh">提交资质</span><span class="en hidden">Submit Credentials</span></div><div class="jstep-sub"><span class="zh">执业证书 + 专业信息</span><span class="en hidden">License + profile info</span></div></div>
+      <div class="jstep"><div class="jstep-num">②</div><div class="jstep-title"><span class="zh">审核认证</span><span class="en hidden">Verification</span></div><div class="jstep-sub"><span class="zh">通常1-2个工作日</span><span class="en hidden">1-2 business days</span></div></div>
+      <div class="jstep"><div class="jstep-num">③</div><div class="jstep-title"><span class="zh">设置时段</span><span class="en hidden">Set Schedule</span></div><div class="jstep-sub"><span class="zh">配置可用时间和时薪</span><span class="en hidden">Availability & hourly rate</span></div></div>
+      <div class="jstep"><div class="jstep-num">④</div><div class="jstep-title"><span class="zh">开始接单</span><span class="en hidden">Start Earning</span></div><div class="jstep-sub"><span class="zh">AI自动为你匹配客户</span><span class="en hidden">AI auto-matches clients</span></div></div>
+    </div>
+    <div style="text-align:center" class="reveal">
+      <a href="https://q32uarjv.run.complete.dev" target="_blank" class="btn btn-blue btn-lg">
+        <span class="zh">⚖️ 申请律师入驻</span><span class="en hidden">⚖️ Apply as a Lawyer</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 6. HOW IT WORKS ══ -->
+<section id="how-it-works">
+  <div class="container">
+    <div class="center reveal">
+      <div class="section-badge">Agent Chain</div>
+      <h2 class="section-title"><span class="zh">5个AI Agent如何协作</span><span class="en hidden">How 5 Agents Collaborate</span></h2>
+      <p class="section-sub center"><span class="zh">行业首创链式协作架构，零人工干预，自动JSON数据传递。</span><span class="en hidden">Industry-first chained agent architecture — zero manual intervention, automatic JSON handoff.</span></p>
+    </div>
+    <div class="flow-wrap reveal">
+      <div class="fnode">
+        <div class="fnode-badge">A1</div>
+        <div class="fnode-body">
+          <h4><span class="zh">法律问题收集 / Legal Intake</span><span class="en hidden">Legal Intake / 法律问题收集</span></h4>
+          <p><span class="zh">多轮自然语言对话，识别案件类型，收集关键事实和当事人信息。</span><span class="en hidden">Multi-turn natural language conversation to identify case type and collect key facts.</span></p>
+        </div>
+      </div>
+      <div class="farrow">
+        <div class="farrow-line"></div>
+        <div class="farrow-label"><span class="zh">JSON自动传递</span><span class="en hidden">Auto JSON Handoff</span></div>
+        <div class="farrow-tip">↓</div>
+      </div>
+      <div class="fnode">
+        <div class="fnode-badge">A2</div>
+        <div class="fnode-body">
+          <h4><span class="zh">律师智能匹配 / Lawyer Matching</span><span class="en hidden">Lawyer Matching / 律师智能匹配</span></h4>
+          <p><span class="zh">综合专长、评分、预算、紧急程度，推荐Top-3律师，用户一键确认预约。</span><span class="en hidden">Matches on specialty, rating, budget & urgency. Recommends top 3 — user confirms with one click.</span></p>
+        </div>
+      </div>
+      <div class="farrow">
+        <div class="farrow-line"></div>
+        <div class="farrow-label"><span class="zh">用户确认 → 并行触发</span><span class="en hidden">User confirms → parallel trigger</span></div>
+        <div class="farrow-tip">↓</div>
+      </div>
+      <div class="fsplit">
+        <div class="fnode">
+          <div class="fnode-badge" style="background:linear-gradient(135deg,#1d4ed8,#60a5fa)">A3</div>
+          <div class="fnode-body">
+            <h4><span class="zh">咨询准备清单</span><span class="en hidden">Client Prep Checklist</span></h4>
+            <p><span class="zh">为用户自动生成个性化咨询准备材料清单，减少遗漏，提升效率。</span><span class="en hidden">Auto-generates a personalized checklist for the user before consultation.</span></p>
+          </div>
+        </div>
+        <div class="fnode">
+          <div class="fnode-badge" style="background:linear-gradient(135deg,#1e40af,#93c5fd)">A4</div>
+          <div class="fnode-body">
+            <h4><span class="zh">律师案件简报</span><span class="en hidden">Lawyer Case Brief</span></h4>
+            <p><span class="zh">为律师自动生成专业案件简报，帮助律师充分备课，提升服务质量。</span><span class="en hidden">Auto-generates a professional brief for the lawyer so they arrive fully prepared.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="farrow">
+        <div class="farrow-line"></div>
+        <div class="farrow-label"><span class="zh">平台运营数据汇总</span><span class="en hidden">Platform data aggregation</span></div>
+        <div class="farrow-tip">↓</div>
+      </div>
+      <div class="fnode">
+        <div class="fnode-badge" style="background:rgba(59,130,246,.25);border:1px solid rgba(96,165,250,.4)">A5</div>
+        <div class="fnode-body">
+          <h4><span class="zh">数据分析助手 / Admin Insights</span><span class="en hidden">Admin Insights / 数据分析助手</span></h4>
+          <p><span class="zh">管理员用自然语言查询平台数据，AI自动生成运营洞察报告，辅助决策。</span><span class="en hidden">Admins query platform data in natural language; AI generates actionable operational insights.</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="flow-tags reveal">
+      <div class="flow-tag"><span>🔄</span><span class="zh">零人工干预</span><span class="en hidden">Zero Manual Intervention</span></div>
+      <div class="flow-tag"><span>⚡</span><span class="zh">30分钟完成</span><span class="en hidden">Done in 30 Minutes</span></div>
+      <div class="flow-tag"><span>🛡️</span><span class="zh">双线兜底 ≥99%</span><span class="en hidden">Dual-Line Fallback ≥99%</span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 7. WHY LAWLINK ══ -->
+<section id="why">
+  <div class="container">
+    <div class="center reveal">
+      <div class="section-badge"><span class="zh">平台优势</span><span class="en hidden">Why LawLink</span></div>
+      <h2 class="section-title"><span class="zh">为什么选择律法通</span><span class="en hidden">Why Choose LawLink</span></h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr>
+          <th><span class="zh">功能</span><span class="en hidden">Feature</span></th>
+          <th><span class="zh">传统平台</span><span class="en hidden">Traditional</span></th>
+          <th>LawLink 律法通</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><span class="zh">律师匹配</span><span class="en hidden">Matching</span></td><td class="no"><span class="zh">人工搜索</span><span class="en hidden">Manual search</span></td><td class="yes"><span class="zh">AI自动匹配</span><span class="en hidden">AI auto-match</span></td></tr>
+          <tr><td><span class="zh">耗时</span><span class="en hidden">Time</span></td><td class="no"><span class="zh">1-3天</span><span class="en hidden">1-3 days</span></td><td class="yes"><span class="zh">30分钟</span><span class="en hidden">30 minutes</span></td></tr>
+          <tr><td>Agent <span class="zh">协作</span><span class="en hidden">Collab</span></td><td class="no"><span class="zh">无</span><span class="en hidden">None</span></td><td class="yes"><span class="zh">5个链式Agent</span><span class="en hidden">5 chained agents</span></td></tr>
+          <tr><td><span class="zh">咨询准备</span><span class="en hidden">Prep Assist</span></td><td class="no"><span class="zh">无</span><span class="en hidden">None</span></td><td class="yes"><span class="zh">AI生成清单</span><span class="en hidden">AI checklist</span></td></tr>
+          <tr><td><span class="zh">律师备课</span><span class="en hidden">Lawyer Brief</span></td><td class="no"><span class="zh">无</span><span class="en hidden">None</span></td><td class="yes"><span class="zh">AI案件简报</span><span class="en hidden">AI case brief</span></td></tr>
+          <tr><td><span class="zh">支付保障</span><span class="en hidden">Payment</span></td><td class="no"><span class="zh">无</span><span class="en hidden">None</span></td><td class="yes"><span class="zh">托管支付</span><span class="en hidden">Escrow payment</span></td></tr>
+          <tr><td><span class="zh">费用透明</span><span class="en hidden">Pricing</span></td><td class="no"><span class="zh">不透明</span><span class="en hidden">Opaque</span></td><td class="yes"><span class="zh">完全透明</span><span class="en hidden">Fully transparent</span></td></tr>
+          <tr><td><span class="zh">双语支持</span><span class="en hidden">Bilingual</span></td><td class="no"><span class="zh">无</span><span class="en hidden">No</span></td><td class="yes"><span class="zh">中英实时切换</span><span class="en hidden">CN/EN real-time</span></td></tr>
+          <tr><td><span class="zh">服务稳定性</span><span class="en hidden">Reliability</span></td><td class="no"><span class="zh">单点故障</span><span class="en hidden">Single point failure</span></td><td class="yes"><span class="zh">双线兜底 ≥99%</span><span class="en hidden">Dual fallback ≥99%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 8. TRUST ══ -->
+<section id="trust">
+  <div class="container">
+    <div class="center reveal">
+      <div class="section-badge"><span class="zh">信任背书</span><span class="en hidden">Trust</span></div>
+      <h2 class="section-title"><span class="zh">值得信赖的法律服务平台</span><span class="en hidden">A Platform You Can Trust</span></h2>
+    </div>
+    <div class="trust-grid">
+      <div class="trust-card reveal"><span class="trust-icon">🔐</span><div class="trust-title"><span class="zh">数据安全</span><span class="en hidden">Data Security</span></div><div class="trust-desc"><span class="zh">bcrypt加密 · SQLite存储 · 敏感信息不泄露</span><span class="en hidden">bcrypt encryption · SQLite storage · Sensitive data never exposed</span></div></div>
+      <div class="trust-card reveal"><span class="trust-icon">⚖️</span><div class="trust-title"><span class="zh">律师认证</span><span class="en hidden">Lawyer Verification</span></div><div class="trust-desc"><span class="zh">执照核验 · 资质审核 · 真实评价体系监督</span><span class="en hidden">License check · credential review · real user review system</span></div></div>
+      <div class="trust-card reveal"><span class="trust-icon">💳</span><div class="trust-title"><span class="zh">支付保障</span><span class="en hidden">Payment Protection</span></div><div class="trust-desc"><span class="zh">资金托管 · 完成才结算 · 完善争议处理机制</span><span class="en hidden">Escrow hold · settle after completion · robust dispute resolution</span></div></div>
+      <div class="trust-card reveal"><span class="trust-icon">🤖</span><div class="trust-title"><span class="zh">AI可靠性</span><span class="en hidden">AI Reliability</span></div><div class="trust-desc"><span class="zh">双线兜底部署 · 主备自动切换 · 稳定性 ≥99%</span><span class="en hidden">Dual-line fallback · auto-switch · uptime ≥99%</span></div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 9. FAQ ══ -->
+<section id="faq">
+  <div class="container">
+    <div class="center reveal">
+      <div class="section-badge">FAQ</div>
+      <h2 class="section-title"><span class="zh">常见问题</span><span class="en hidden">Frequently Asked Questions</span></h2>
+    </div>
+    <div class="faq-list reveal">
+      <details>
+        <summary><span class="zh">律法通和传统法律平台有什么不同？</span><span class="en hidden">How is LawLink different from traditional legal platforms?</span></summary>
+        <div class="faq-ans"><span class="zh">律法通用5个AI Agent全程辅助，从描述问题到预约完成仅需30分钟，还有AI生成的咨询准备清单和律师简报，传统平台完全没有这些功能。</span><span class="en hidden">LawLink uses 5 AI Agents throughout — from describing your issue to confirmed booking in 30 minutes. It also provides AI-generated prep checklists and lawyer briefs that traditional platforms simply don't offer.</span></div>
+      </details>
+      <details>
+        <summary><span class="zh">费用是多少？</span><span class="en hidden">How much does it cost?</span></summary>
+        <div class="faq-ans"><span class="zh">平台本身免费使用，只有预约律师时才按律师时薪收费，费用在预约前完全透明显示，不存在隐藏收费。</span><span class="en hidden">The platform is free to use. You only pay the lawyer's hourly rate when booking. All fees are displayed transparently before confirmation — no hidden charges.</span></div>
+      </details>
+      <details>
+        <summary><span class="zh">律师资质如何保障？</span><span class="en hidden">How are lawyer credentials verified?</span></summary>
+        <div class="faq-ans"><span class="zh">所有律师均需提交执业证书，经平台审核认证后才能接单，并有真实用户评价体系持续监督服务质量。</span><span class="en hidden">All lawyers must submit their practicing certificate and pass platform verification before taking clients. A real-user review system continuously monitors service quality.</span></div>
+      </details>
+      <details>
+        <summary><span class="zh">我的信息安全吗？</span><span class="en hidden">Is my information secure?</span></summary>
+        <div class="faq-ans"><span class="zh">平台使用bcrypt加密存储密码，案件信息仅对相关律师可见，律师看到的客户信息经过脱敏处理，保障您的隐私。</span><span class="en hidden">Passwords are stored with bcrypt encryption. Case information is only visible to the relevant lawyer, and client details shown to lawyers are anonymized to protect your privacy.</span></div>
+      </details>
+      <details>
+        <summary><span class="zh">律师如何入驻？</span><span class="en hidden">How do lawyers join?</span></summary>
+        <div class="faq-ans"><span class="zh">点击律师入驻申请，提交执业证书和专业信息，审核通过（通常1-2个工作日）后即可设置时段开始接单。</span><span class="en hidden">Click "Apply as a Lawyer," submit your license and professional info. After review (usually 1-2 business days), you can set your schedule and start accepting clients.</span></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 10. CTA ══ -->
+<section id="cta">
+  <div class="cta-inner reveal">
+    <h2 class="cta-title">
+      <span class="zh">准备好了吗？<br><span class="grad-text">立即开始您的法律咨询之旅</span></span>
+      <span class="en hidden">Ready to get started?<br><span class="grad-text">Begin your legal journey now</span></span>
+    </h2>
+    <p class="cta-sub">
+      <span class="zh">首次咨询，AI全程免费辅助</span>
+      <span class="en hidden">First consultation — AI assistance completely free</span>
+    </p>
+    <div class="cta-btns">
+      <a href="https://q32uarjv.run.complete.dev" target="_blank" class="btn btn-blue btn-lg">
+        <span class="zh">🚀 我需要法律帮助</span><span class="en hidden">🚀 I Need Legal Help</span>
+      </a>
+      <a href="https://q32uarjv.run.complete.dev" target="_blank" class="btn btn-outline btn-lg">
+        <span class="zh">⚖️ 我是律师，申请入驻</span><span class="en hidden">⚖️ I'm a Lawyer, Join Now</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ 11. FOOTER ══ -->
+<footer>
+  <div class="container">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <span class="logo">⚖️ LawLink 律法通</span>
+        <p>AI-Powered Legal Consultation Platform</p>
+        <p>Built with ❤️ on <a href="https://complete.dev" style="color:var(--glow)">Complete.dev</a></p>
+        <p>Powered by Groq llama-3.3-70b-versatile</p>
+      </div>
+      <div class="foot-links">
+        <h5><span class="zh">产品</span><span class="en hidden">Product</span></h5>
+        <a href="https://q32uarjv.run.complete.dev" target="_blank"><span class="zh">在线演示</span><span class="en hidden">Live Demo</span></a>
+        <a href="https://wdvs4ezp.run.complete.dev" target="_blank"><span class="zh">备用入口</span><span class="en hidden">Backup Instance</span></a>
+        <a href="https://aryla3bj.run.complete.dev/download" target="_blank"><span class="zh">下载源码</span><span class="en hidden">Download Source</span></a>
+      </div>
+      <div class="foot-links">
+        <h5><span class="zh">关于</span><span class="en hidden">About</span></h5>
+        <a href="#how-it-works"><span class="zh">工作原理</span><span class="en hidden">How It Works</span></a>
+        <a href="#faq"><span class="zh">常见问题</span><span class="en hidden">FAQ</span></a>
+        <a href="#trust"><span class="zh">联系我们</span><span class="en hidden">Contact Us</span></a>
+      </div>
+      <div>
+        <h5 style="font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:12px"><span class="zh">语言</span><span class="en hidden">Language</span></h5>
+        <div class="lang-wrap">
+          <button class="lang-btn active" data-lang="zh" onclick="switchLang('zh')">🇨🇳 中文</button>
+          <button class="lang-btn" data-lang="en" onclick="switchLang('en')">🇺🇸 EN</button>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 LawLink 律法通. All rights reserved.</span>
+      <span>Built during Complete AI Hackathon 2026</span>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ══ JAVASCRIPT ══ -->
+<script>
+/* ── Bilingual ── */
+let currentLang = 'zh';
+function switchLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.zh').forEach(el => el.classList.toggle('hidden', lang !== 'zh'));
+  document.querySelectorAll('.en').forEach(el => el.classList.toggle('hidden', lang !== 'en'));
+  document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+}
+
+/* ── Mobile menu ── */
+function toggleMenu() {
+  document.getElementById('nav-mid').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#nav')) document.getElementById('nav-mid').classList.remove('open');
+});
+
+/* ── Navbar scroll ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').style.background =
+    scrollY > 30 ? 'rgba(10,15,30,.96)' : 'rgba(10,15,30,.65)';
+});
+
+/* ── Counter animation ── */
+function animateCounter(el, target, duration) {
+  let start = 0;
+  const step = target / (duration / 16);
+  const suffix = el.dataset.suffix || '';
+  const timer = setInterval(() => {
+    start += step;
+    if (start >= target) {
+      el.textContent = target + suffix;
+      clearInterval(timer);
+    } else {
+      el.textContent = Math.floor(start);
+    }
+  }, 16);
+}
+
+/* ── Particle canvas ── */
+(function() {
+  const cv = document.getElementById('hero-canvas');
+  const cx = cv.getContext('2d');
+  let W, H, pts;
+  const N = 55, D = 130;
+  function resize() { W = cv.width = cv.offsetWidth; H = cv.height = cv.offsetHeight; }
+  function mkPt() {
+    return { x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.38, vy:(Math.random()-.5)*.38, r:Math.random()*1.5+.7, a:Math.random()*.4+.15 };
+  }
+  function init() { resize(); pts = Array.from({length:N}, mkPt); }
+  function draw() {
+    cx.clearRect(0,0,W,H);
+    for (let i=0;i<N;i++) {
+      const p=pts[i]; p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
+      cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      cx.fillStyle=`rgba(96,165,250,${p.a})`; cx.fill();
+      for(let j=i+1;j<N;j++){
+        const q=pts[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<D){cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y);
+          cx.strokeStyle=`rgba(59,130,246,${.13*(1-dist/D)})`;cx.lineWidth=.7;cx.stroke();}
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  init(); draw();
+})();
+
+/* ── Intersection Observer ── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('visible');
+    const num = e.target.querySelector('[data-target]');
+    if (num && !num.dataset.done) {
+      num.dataset.done = '1';
+      animateCounter(num, +num.dataset.target, 1800);
+    }
+    io.unobserve(e.target);
+  });
+}, {threshold:.12});
+
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+document.querySelectorAll('.stat-box').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
